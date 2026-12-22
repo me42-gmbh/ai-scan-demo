@@ -1,6 +1,6 @@
 // Demo only: contains security flaws on purpose.
 const express = require("express");
-const { exec } = require("child_process");
+const { execFile } = require("child_process");
 const app = express();
 
 app.get("/hello", (req, res) => {
@@ -8,7 +8,9 @@ app.get("/hello", (req, res) => {
 });
 
 app.get("/ping", (req, res) => {
-  exec("ping -c 1 " + req.query.host, (err, stdout) => res.type("text").send(stdout));
+  execFile("ping", ["-c", "1", String(req.query.host ?? "")], (err, stdout) =>
+    res.type("text").send(stdout)
+  );
 });
 
 app.listen(3000);
